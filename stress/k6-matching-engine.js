@@ -1,13 +1,3 @@
-// Direct matching-engine load (port 9001).
-//
-// The engine is single-writer and closes the TCP connection after each
-// response, so HTTP req/s is a ceiling of the adapter, not of matching. The
-// authoritative metric is the server-side histogram scraped from /metrics:
-// trading_matching_latency_seconds p99/p999.
-//
-// Each crossing iteration sends one resting GTC sell and one GTC buy at the
-// same price from different accounts. Exactly one trade is produced and the
-// book does not grow, which keeps a 60s run comparable with the next one.
 import { check, sleep } from 'k6';
 import exec from 'k6/execution';
 import http from 'k6/http';
@@ -163,8 +153,6 @@ export function crossing(data) {
   tradesObserved.add(trades);
   unexpectedErrors.add(!ok);
 }
-
-
 
 export function cancelChurn(data) {
   const account = data.accounts[Math.floor(Math.random() * data.accounts.length)];

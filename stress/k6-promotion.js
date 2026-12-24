@@ -1,8 +1,3 @@
-// Promotion service: fee tiers, leaderboard, voucher redemption and faucet.
-//
-// This service is deliberately off the critical trading path. The interesting
-// result is not only latency: voucher redemption is not idempotent, so the
-// accepted/attempted ratio is reported as a finding instead of being hidden.
 import { check, sleep } from 'k6';
 import { BASE, DURATION, numberEnv } from './lib/env.js';
 import { checkTargets } from './lib/preflight.js';

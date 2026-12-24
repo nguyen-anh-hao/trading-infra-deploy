@@ -1,6 +1,3 @@
-// Minimal Prometheus text parser for the /metrics and /actuator/prometheus
-// endpoints. It handles the subset these services emit: counters, gauges and
-// classic histograms with labels.
 import http from 'k6/http';
 
 const SAMPLE = /^([a-zA-Z_:][a-zA-Z0-9_:]*)(\{[^}]*\})?\s+(\S+)(?:\s+\S+)?$/;
@@ -73,8 +70,6 @@ export function max(parsed, name) {
   return value;
 }
 
-// sumWhere sums only series whose label text contains labelPart, e.g.
-// sumWhere(p, 'trading_orders_current', 'status="UNKNOWN"').
 export function sumWhere(parsed, name, labelPart) {
   const series = parsed && parsed[name];
   if (!series) {
@@ -99,8 +94,6 @@ function leOf(labels) {
   return match[1] === '+Inf' ? Infinity : Number(match[1]);
 }
 
-// histogram folds every label set of <name>_bucket into one cumulative bucket
-// list, which is what a single-service dashboard wants.
 export function histogram(parsed, name) {
   const buckets = {};
   const raw = (parsed && parsed[name + '_bucket']) || [];
@@ -142,8 +135,6 @@ export function subtractHistogram(previous, current) {
   return { buckets: buckets, count: count, sum: current.sum };
 }
 
-// quantile follows Prometheus' histogram_quantile: interpolate inside the
-// bucket that contains the requested rank.
 export function quantile(hist, q) {
   if (!hist || !hist.count || hist.count <= 0) {
     return null;
@@ -166,8 +157,6 @@ export function quantile(hist, q) {
   return previousLe;
 }
 
-// counterDelta returns the increase since the previous scrape and the new
-// absolute value. The caller divides by the elapsed seconds.
 export function counterDelta(parsed, name, previous) {
   const current = sum(parsed, name);
   if (current === null) {
@@ -177,8 +166,6 @@ export function counterDelta(parsed, name, previous) {
   return { delta: delta, next: current };
 }
 
-// counterDeltaWhere is counterDelta for one label value, e.g.
-// status="SETTLED" on trading_settlements_total.
 export function counterDeltaWhere(parsed, name, labelPart, previous) {
   const current = sumWhere(parsed, name, labelPart);
   if (current === null) {

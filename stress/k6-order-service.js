@@ -1,9 +1,3 @@
-// Direct order-service load (port 8087), bypassing the gateway.
-//
-// The gateway is a thin proxy, so this scenario measures the service's own
-// saga: claim -> risk check/reserve -> matching -> settlement -> outbox +
-// read model. It also proves client_order_id idempotency sequentially and
-// under 50 concurrent duplicates.
 import { check, sleep } from 'k6';
 import http from 'k6/http';
 import { BASE, DURATION, RUN_ID, SECONDS, SYMBOLS, numberEnv, pick } from './lib/env.js';
@@ -132,8 +126,6 @@ export function setup() {
   });
   return { accounts: accounts, idemAccount: accounts[0] };
 }
-
-
 
 function referencePrice(symbol) {
   const res = directGet(BASE.matching + '/ticker?symbol=' + symbol, 'matching_ticker');

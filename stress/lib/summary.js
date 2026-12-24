@@ -1,7 +1,3 @@
-// handleSummary that writes a machine-readable result plus run context.
-//
-// The report generator groups runs by context.scenario/profile and refuses to
-// claim a number when thresholds failed or the context is missing.
 import { BASE, GIT_SHA, PROFILE, RUN_ID } from './env.js';
 
 export function handleSummaryFor(scenario, inspect) {
@@ -62,7 +58,6 @@ export function handleSummaryFor(scenario, inspect) {
   };
 }
 
-// Report-friendly values: p99 in ms, rate in req/s.
 export function trendStats(data, name) {
   const metric = data.metrics && data.metrics[name];
   if (!metric || !metric.values) {
@@ -71,8 +66,6 @@ export function trendStats(data, name) {
   return metric.values;
 }
 
-// Safe accessor used by scripts whose scenario may not have produced a sample
-// (for example when preflight fails and every request is a connection error).
 export function metricValue(data, name, stat) {
   const metric = data.metrics && data.metrics[name];
   if (!metric || !metric.values) {

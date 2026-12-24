@@ -1,11 +1,3 @@
-// Account provisioning and balance seeding.
-//
-// Two modes:
-//   * through the gateway (POST /accounts + POST /deposit) for end-to-end
-//     scenarios;
-//   * direct risk-engine deposits for tests that call internal services
-//     directly. Internal services trust X-Account-ID, so synthetic ids are
-//     valid and avoid the gateway on purpose.
 import http from 'k6/http';
 import { check } from 'k6';
 import { BASE, SYMBOLS } from './env.js';
@@ -57,9 +49,6 @@ export function syntheticAccounts(start, count) {
   return accounts;
 }
 
-// seedGateway gives every account enough cash and stock for IOC orders that
-// cross the book. Deposits go through the gateway, so risk and settlement both
-// see them (this is what a real funded account looks like).
 export function seedGateway(accounts, cash, stockPerSymbol) {
   const requests = [];
   accounts.forEach((account) => {

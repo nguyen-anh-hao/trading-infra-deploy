@@ -1,12 +1,3 @@
-// Direct clearing-settlement load (port 8083).
-//
-// Load: unique trade_id settlement at a fixed arrival rate.
-// Correctness: 1,000 sequential replays and 50 concurrent duplicates of the
-// same trade_id must produce exactly one set of ledger entries.
-//
-// teardown() reads /ledger for the test accounts plus the treasury account (0)
-// and verifies that every trade in this run produced exactly 5 balanced legs
-// (buyer cash, buyer stock, seller cash, seller stock, fee).
 import { check, sleep } from 'k6';
 import exec from 'k6/execution';
 import { BASE, DURATION, numberEnv } from './lib/env.js';
@@ -127,8 +118,6 @@ function tradeFor(data, tradeId, index, buyerFee, sellerFee) {
   };
 }
 
-
-
 export function settle(data) {
   const iteration = exec.scenario.iterationInTest;
   const trade = tradeFor(data, data.baseTradeId + iteration, iteration, 0.1, 0.15);
@@ -229,7 +218,7 @@ export function teardown(data) {
   data.accounts.forEach((account) => {
     accountIDs[account.accountId] = true;
   });
-  accountIDs[0] = true; // treasury / fee account
+  accountIDs[0] = true;
 
   const references = {};
   Object.keys(accountIDs).forEach((rawId) => {

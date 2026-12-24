@@ -1,10 +1,3 @@
-// Market-data service: REST read model, WebSocket fan-out and a trade
-// generator that keeps the book moving.
-//
-// The trade generator sends crossing pairs to the matching engine at a fixed
-// rate. That changes the last price, which makes the WebSocket hub emit ticker
-// and candle messages even when NATS is not configured. Tape/trade messages
-// additionally require the NATS trade spool to be connected.
 import { check, sleep } from 'k6';
 import exec from 'k6/execution';
 import http from 'k6/http';
@@ -124,8 +117,6 @@ export function rest() {
   const ok = check(res, { 'market data read 200': (r) => r.status === 200 });
   unexpectedErrors.add(!ok);
 }
-
-
 
 function withAccount(body, accountID) {
   const parsed = JSON.parse(body);

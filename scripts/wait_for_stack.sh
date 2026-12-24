@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Wait until the local trading stack is actually ready for k6, not merely
-# "container started". Spring Boot accepts a TCP connection before it can serve
-# /actuator/health, so the first k6 run after `up -d` otherwise fails preflight.
+# Wait until the stack can actually serve k6, not merely "container started":
+# Spring Boot accepts TCP before /actuator/health responds.
 set -euo pipefail
 
 TIMEOUT="${WAIT_TIMEOUT_S:-180}"

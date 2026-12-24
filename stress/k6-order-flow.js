@@ -1,12 +1,3 @@
-// End-to-end order lifecycle through the public gateway.
-//
-// The load scenario places a resting order, modifies it, cancels it and reads
-// the order/trade projections. Two correctness scenarios prove that a replay
-// of one client_order_id cannot create a second order:
-//   * 1 VU replays the same id N times sequentially;
-//   * 50 VUs send the same id concurrently.
-// teardown() reads the order history and fails the run unless exactly one
-// order exists for each idempotency symbol.
 import { check, sleep } from 'k6';
 import http from 'k6/http';
 import { BASE, DURATION, RUN_ID, SECONDS, SYMBOLS, numberEnv, pick } from './lib/env.js';
@@ -119,8 +110,6 @@ export function setup() {
   return { accounts: accounts, idemAccount: accounts[0] };
 }
 
-
-
 function referencePrice(account, symbol) {
   const res = gwGet(account, '/ticker?symbol=' + symbol, 'reference_price');
   const body = safeJson(res);
@@ -232,7 +221,6 @@ export function idempotencyConcurrent(data) {
   duplicateConflicts.add(res.status === 409 ? 1 : 0);
   unexpectedErrors.add(!ok);
 }
-
 
 export function poller() {
   const now = Date.now();

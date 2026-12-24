@@ -1,13 +1,3 @@
-// Property-style settlement invariant test.
-//
-// Runs a fixed number of randomized trades (default 10,000) with positive
-// buyer/seller fees, then reads the journal through /ledger for every test
-// account plus the treasury account (0) and verifies:
-//   * every trade_id has exactly one booking and 5 ledger legs;
-//   * for every (trade, asset), total debits == total credits.
-//
-// This is the k6 equivalent of the double-entry property test: a failure
-// throws from teardown(), which makes the k6 process exit non-zero.
 import { check } from 'k6';
 import exec from 'k6/execution';
 import { BASE, numberEnv } from './lib/env.js';
@@ -118,8 +108,6 @@ function addEntry(references, entry) {
   group.assets[entry.asset].debit += Number(entry.debit);
   group.assets[entry.asset].credit += Number(entry.credit);
 }
-
-
 
 export function teardown(data) {
   try {

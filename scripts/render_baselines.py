@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""Render the baseline catalog into Prometheus rules and Grafana dashboards.
-
-`docs/baselines.yaml` is the single source of truth. This script generates:
-
-  * deployments/observability/prometheus/recording_rules_baselines.yml
-  * deployments/observability/grafana/dashboards/baseline_scorecard.json
-  * the "Baseline legend" text panel (id 100) in the service dashboards
-
-Usage:
-    python scripts/render_baselines.py
-    python scripts/render_baselines.py --check   # CI drift check
-"""
 
 from __future__ import annotations
 
@@ -34,7 +22,6 @@ LABEL_COMPARATOR = {"<=": "le", "<": "lt", ">=": "ge", ">": "gt", "==": "eq"}
 VIOLATION_OP = {"<=": ">", "<": ">=", ">=": "<", ">": "<=", "==": "!="}
 SEVERITIES = {"critical", "warning"}
 UNITS = {"s", "percentunit", "short", "bytes", "ops", "reqps"}
-
 
 def load_catalog() -> list[dict]:
     data = yaml.safe_load(CATALOG.read_text(encoding="utf-8"))
@@ -60,10 +47,8 @@ def load_catalog() -> list[dict]:
             raise SystemExit(f"{CATALOG}: target must be numeric in {item['id']}")
     return baselines
 
-
 def fmt_number(value: float) -> str:
     return f"{value:.12g}"
-
 
 def rule_labels(item: dict) -> dict:
     return {
@@ -75,7 +60,6 @@ def rule_labels(item: dict) -> dict:
         "severity": item["severity"],
         "unit": item["unit"],
     }
-
 
 def render_rules(baselines: list[dict]) -> str:
     rules = []
@@ -98,7 +82,6 @@ def render_rules(baselines: list[dict]) -> str:
     }
     return yaml.safe_dump(doc, sort_keys=False, default_flow_style=False, width=120)
 
-
 def legend_markdown(baselines: list[dict]) -> str:
     rows = [b for b in baselines if b.get("legend")]
     shown = rows[:6]
@@ -119,10 +102,8 @@ def legend_markdown(baselines: list[dict]) -> str:
     lines.append("Full catalog and sources: `docs/BASELINES.md` / `docs/baselines.yaml`.")
     return "\n".join(lines)
 
-
 def _ds() -> dict:
     return {"type": "prometheus", "uid": "prometheus"}
-
 
 def _table_panel() -> dict:
     selector = '{service=~"$service", category=~"$category", severity=~"$severity"}'
@@ -255,8 +236,6 @@ def _table_panel() -> dict:
         "options": {"showHeader": True, "sortBy": [{"displayName": "Status", "desc": True}]},
     }
 
-
-
 def _stat_panel(panel_id: int, title: str, expr: str, x: int, color: str) -> dict:
     return {
         "id": panel_id,
@@ -275,7 +254,6 @@ def _stat_panel(panel_id: int, title: str, expr: str, x: int, color: str) -> dic
         },
         "options": {"reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": False}},
     }
-
 
 def render_scorecard(baselines: list[dict]) -> str:
     selector = '{service=~"$service", category=~"$category", severity=~"$severity"}'
@@ -347,8 +325,6 @@ def render_scorecard(baselines: list[dict]) -> str:
     }
     return json.dumps(dash, indent=2, ensure_ascii=False) + "\n"
 
-
-
 def update_legend(dashboard_path: Path, content: str) -> str | None:
     if not dashboard_path.exists():
         return None
@@ -361,7 +337,6 @@ def update_legend(dashboard_path: Path, content: str) -> str | None:
             panel.setdefault("gridPos", {})["h"] = 8
             changed = True
     return json.dumps(dash, indent=2, ensure_ascii=False) + "\n" if changed else None
-
 
 def render_docs(baselines: list[dict]) -> str:
     lines = [
@@ -452,7 +427,6 @@ def render_docs(baselines: list[dict]) -> str:
     ]
     return "\n".join(lines)
 
-
 def build_outputs(baselines: list[dict]) -> dict[Path, str]:
     outputs: dict[Path, str] = {
         RULES: render_rules(baselines),
@@ -465,7 +439,6 @@ def build_outputs(baselines: list[dict]) -> dict[Path, str]:
         if rendered is not None:
             outputs[path] = rendered
     return outputs
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -494,7 +467,5 @@ def main() -> int:
         print(f"baseline artifacts are up to date ({len(baselines)} entries)")
     return 0
 
-
 if __name__ == "__main__":
     raise SystemExit(main())
-

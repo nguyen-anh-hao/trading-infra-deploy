@@ -1,4 +1,3 @@
--- Seed accounts and initial balances for the demo bots.
 INSERT INTO balances(account_id, asset, total, available, frozen) VALUES
     (1, 'CASH',       1000000, 1000000, 0),
     (1, 'STOCK:AAPL',    1000,    1000, 0),

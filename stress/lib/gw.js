@@ -1,4 +1,3 @@
-// Request wrappers that keep tags and metric recording consistent.
 import http from 'k6/http';
 import { BASE, REQUEST_TIMEOUT } from './env.js';
 import { apiHeaders, internalHeaders } from './auth.js';
@@ -34,7 +33,6 @@ export function gwDelete(account, path, operation) {
   return res;
 }
 
-// direct calls are used when a scenario targets a service on its own port.
 export function directGet(url, operation, headers) {
   const res = http.get(url, {
     headers: headers || { Accept: 'application/json' },

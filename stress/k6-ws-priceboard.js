@@ -1,13 +1,3 @@
-// WebSocket-only priceboard test through the public gateway.
-//
-// Replaces the old "count > 1000" check with per-session evidence:
-//   * handshake latency p95;
-//   * snapshot delivered on every connection;
-//   * message counts by type (ticker / candle / trade);
-//   * reconnect until the scenario deadline.
-//
-// For a sustained message rate, run k6-market-data.js: its trade generator
-// moves the last price and keeps ticker/candle messages flowing.
 import exec from 'k6/execution';
 import http from 'k6/http';
 import {

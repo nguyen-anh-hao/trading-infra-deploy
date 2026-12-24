@@ -1,9 +1,3 @@
-// Resting liquidity for scenarios that send IOC orders through the full
-// gateway -> order -> matching -> settlement path.
-//
-// Without a book, an IOC buy has nothing to cross and the order path never
-// reaches settlement. The seed uses synthetic accounts far away from the test
-// account range so self-trade prevention cannot interfere.
 import http from 'k6/http';
 import { BASE, SYMBOLS, numberEnv } from './env.js';
 

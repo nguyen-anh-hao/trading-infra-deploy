@@ -1,17 +1,7 @@
 ﻿#!/usr/bin/env python3
-"""Turn k6 summary JSON into a measured metrics table and CV bullets.
-
-The report deliberately refuses to invent numbers:
-  * only metrics present in the JSON are shown;
-  * a bullet is rendered only when every required metric exists and every
-    threshold in every run passed;
-  * by default at least three runs of the same scenario/profile are required.
-
-Usage:
-    python scripts/k6_report.py
-    python scripts/k6_report.py --results stress/results --min-runs 3
-    python scripts/k6_report.py --allow-single        # smoke run only
-"""
+"""Turn k6 summary JSON into a measured metrics table and CV bullets. Refuses to invent numbers:
+only metrics present in the JSON are shown, and a bullet needs every required metric plus passing
+thresholds in 3+ runs."""
 from __future__ import annotations
 
 import argparse
@@ -117,13 +107,11 @@ COUNT_KEYS = {
     "freshness_timeouts", "redeem_rejected", "run_count",
 }
 
-
 def metric_values(summary: dict, name: str) -> dict:
     metric = (summary.get("metrics") or {}).get(name)
     if not metric:
         return {}
     return metric.get("values") or {}
-
 
 def value(summary: dict, name: str, stat: str):
     raw = metric_values(summary, name).get(stat)
@@ -134,7 +122,6 @@ def value(summary: dict, name: str, stat: str):
     except (TypeError, ValueError):
         return None
 
-
 def threshold_failures(summary: dict) -> list[str]:
     failures = []
     for name, metric in (summary.get("metrics") or {}).items():
@@ -143,9 +130,7 @@ def threshold_failures(summary: dict) -> list[str]:
                 failures.append(name + " " + expr)
     return failures
 
-
 def normalize(summary: dict) -> dict:
-    """Flatten one k6 summary into stable, report-friendly keys."""
     out = {}
     out["http_rps"] = value(summary, "http_reqs", "rate")
     out["http_failed_ratio"] = value(summary, "http_req_failed", "rate")
@@ -207,7 +192,6 @@ def normalize(summary: dict) -> dict:
 
     return {k: v for k, v in out.items() if v is not None}
 
-
 def fmt(key: str, raw) -> str:
     if raw is None:
         return "n/a"
@@ -233,7 +217,6 @@ def fmt(key: str, raw) -> str:
         return f"{raw:.2f} s"
     return f"{raw:.2f}"
 
-
 def slo_ok(key: str, raw):
     spec = SLO.get(key)
     if spec is None or raw is None:
@@ -255,7 +238,6 @@ def slo_ok(key: str, raw):
     if op == "==":
         return abs(observed - target_value) < 1e-9
     return None
-
 
 def load_runs(results_dir: Path) -> list[dict]:
     runs = []
@@ -283,7 +265,6 @@ def load_runs(results_dir: Path) -> list[dict]:
             }
         )
     return runs
-
 
 def aggregate(runs: list[dict]) -> dict:
     groups = {}
@@ -316,9 +297,6 @@ def aggregate(runs: list[dict]) -> dict:
         }
     return out
 
-
-
-
 def template_context(group: dict) -> dict:
     values = group["values"]
     ctx = {name: fmt(name, raw) for name, raw in values.items()}
@@ -343,7 +321,6 @@ def template_context(group: dict) -> dict:
             ctx[key] = str(raw)
     return ctx
 
-
 def render_template(template: str, ctx: dict, requires: list[str], present: set) -> str | None:
     if any(key not in present for key in requires):
         return None
@@ -351,7 +328,6 @@ def render_template(template: str, ctx: dict, requires: list[str], present: set)
     for key, val in ctx.items():
         text = text.replace("{{" + key + "}}", val)
     return " ".join(text.split())
-
 
 def markdown_table(group: dict) -> str:
     values = group["values"]
@@ -366,7 +342,6 @@ def markdown_table(group: dict) -> str:
             + SLO.get(key, "â€”") + " | " + verdict_text + " |"
         )
     return "\n".join(lines)
-
 
 def render_markdown(groups: dict, templates: list[dict], min_runs: int, runs: int) -> tuple[str, str]:
     lines = [
@@ -444,7 +419,6 @@ def render_markdown(groups: dict, templates: list[dict], min_runs: int, runs: in
 
     return "\n".join(lines), "\n".join(bullet_lines)
 
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render measured k6 metrics and CV bullets.")
     parser.add_argument("--results", default="stress/results", help="directory with k6 summary JSON")
@@ -504,7 +478,5 @@ def main() -> int:
     print(f"qualified scenario/profile groups: {len(qualified)}/{len(groups)}")
     return 0
 
-
 if __name__ == "__main__":
     raise SystemExit(main())
-

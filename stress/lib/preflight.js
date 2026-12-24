@@ -1,8 +1,3 @@
-// Fail-fast health checks, borrowed from noise-trader-py/loadtest/preflight.py.
-//
-// Running a scenario against a half-started stack produces thousands of
-// connect errors and no useful numbers. setup() calls this first and aborts
-// with a message that says what is missing and how to fix it.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { BASE, numberEnv } from './env.js';
@@ -23,9 +18,6 @@ export const TARGETS = {
   promotion: { url: BASE.promotion + '/fee-tiers?account_id=1', optional: false },
 };
 
-// checkTargets verifies only the services a scenario actually depends on.
-// Spring Boot can accept a TCP connection and close it while it is still
-// starting, so a single GET is not a readiness check: retry until the deadline.
 export function checkTargets(names) {
   const timeoutSeconds = numberEnv('PREFLIGHT_TIMEOUT_S', 60);
   const deadline = Date.now() + timeoutSeconds * 1000;
@@ -72,7 +64,6 @@ export function checkTargets(names) {
   }
 }
 
-// Require a JSON object with the expected keys; throws with a readable message.
 export function requireJson(res, label) {
   if (res.status < 200 || res.status >= 300) {
     throw new Error(label + ' returned HTTP ' + res.status + ': ' + String(res.body).slice(0, 200));

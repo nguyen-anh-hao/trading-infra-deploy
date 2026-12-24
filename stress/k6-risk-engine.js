@@ -1,10 +1,3 @@
-// Direct risk-engine load (port 9002).
-//
-// The overdraw scenario is the important one: one account holds exactly 1,000
-// CASH and 50 VUs simultaneously try to reserve 100. A correct Lua-backed
-// implementation accepts exactly 10 and rejects 40 with 409, regardless of
-// arrival order. teardown() then verifies the account is fully frozen and has
-// no spendable balance.
 import { check, sleep } from 'k6';
 import http from 'k6/http';
 import { BASE, DURATION, SECONDS, SYMBOLS, numberEnv, pick } from './lib/env.js';
@@ -122,8 +115,6 @@ export function setup() {
   depositRisk([overdrawAccount], 'CASH', OVERDRAW_BALANCE);
   return { accounts: accounts, overdrawAccount: overdrawAccount };
 }
-
-
 
 export function checkLoad(data) {
   const account = pick(data.accounts);

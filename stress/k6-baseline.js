@@ -1,15 +1,3 @@
-// SLO gate for the public order path.
-//
-// This is the only scenario that must pass before a release: it mixes market
-// data reads with IOC orders that actually cross the book, so the full
-// gateway -> order -> risk -> matching -> settlement chain is exercised.
-//
-// Run:
-//   k6 run -e RUN_ID=$(date +%s) stress/k6-baseline.js
-//
-// The fixed CPU quotas in docker-compose.local.yml make the absolute latency
-// comparable between runs. Use docker-compose.stress.yml to switch the stack
-// to INFO logging before recording numbers for a CV.
 import { check } from 'k6';
 import { Rate } from 'k6/metrics';
 import { DURATION, RUN_ID, SECONDS, SYMBOLS, numberEnv, pick } from './lib/env.js';
@@ -90,8 +78,6 @@ export function setup() {
   seedGateway(accounts, 1000000, 100000);
   return { accounts: accounts };
 }
-
-
 
 function checkRead(res, label) {
   const ok = check(res, {

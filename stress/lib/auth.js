@@ -1,9 +1,5 @@
-// Request signing for api-gateway.
-//
-// The gateway validates HMAC-SHA256 over the JSON body for POST/PUT and over
-// path+query (r.URL.RequestURI()) for every other method. This mirrors
-// noise-trader-py/noise_trader/auth.py and http_client.py so the load tests
-// exercise the same authentication path real clients use.
+// Request signing for api-gateway: HMAC-SHA256 over the JSON body for POST/PUT and over
+// path+query (r.URL.RequestURI()) otherwise; mirrors noise_trader/auth.py and http_client.py.
 import crypto from 'k6/crypto';
 import { API_KEY, API_SECRET, INTERNAL_TOKEN, SIGN_REQUESTS } from './env.js';
 

@@ -1,9 +1,3 @@
-// Shared environment for every k6 scenario.
-//
-// All values can be overridden with -e KEY=value. Defaults match
-// deployments/docker/docker-compose.local.yml, so a local `make up` works
-// without extra flags.
-
 function trim(url) {
   return String(url || '').replace(/\/+$/, '');
 }

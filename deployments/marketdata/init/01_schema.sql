@@ -1,12 +1,5 @@
--- =============================================================================
--- Market Data service schema (TimescaleDB `market_data` database).
--- Owned exclusively by `market-data-service`.
---
---   ticks : append-only raw trade executions (time-series source of truth)
---
--- OHLCV candles are pre-aggregated in Redis by the service for the hot path and
--- can be rebuilt from `ticks` via time_bucket() for historical queries.
--- =============================================================================
+-- Market Data schema (TimescaleDB `market_data`), owned exclusively by `market-data-service`.
+-- `ticks` is the append-only source of truth; OHLCV candles live in Redis and can be rebuilt via time_bucket().
 
 CREATE EXTENSION IF NOT EXISTS timescaledb;
 

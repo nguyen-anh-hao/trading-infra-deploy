@@ -1,12 +1,3 @@
-// Accounting & tax read model.
-//
-// Load: /accounting/summary and /accounting/trade-counts at a fixed rate.
-// Freshness: settle a trade into a unique symbol, then poll /trade-counts
-// until the event is visible. That measures the full
-// settlement -> outbox -> Debezium -> Kafka -> consumer -> Redis path.
-//
-// The aggregate is eventually consistent and not replay-safe (see README), so
-// this scenario claims freshness and zero consumer errors, never exactly-once.
 import { check, sleep } from 'k6';
 import { BASE, DURATION, RUN_ID, numberEnv, boolEnv } from './lib/env.js';
 import { checkTargets } from './lib/preflight.js';
@@ -91,8 +82,6 @@ export function setup() {
     baseTradeId: Number('7' + String(Date.now()).slice(-10)),
   };
 }
-
-
 
 export function reads() {
   if (Math.random() < 0.5) {

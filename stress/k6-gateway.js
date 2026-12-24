@@ -1,14 +1,3 @@
-// Full api-gateway surface.
-//
-// Scenarios:
-//   browse         market-data / portfolio / incentive reads through the edge
-//   write          IOC orders through the edge (full downstream chain)
-//   auth_negative  401/403 probes: unknown key, bad signature, missing perms
-//   rate_limit     only with -e RATE_LIMIT=true; 20 flooding clients + control
-//   ws             only with -e WS=true; priceboard subscriptions via the edge
-//
-// Expected 4xx responses are recorded in dedicated counters, so they never
-// poison the http_req_failed SLO thresholds.
 import { check } from 'k6';
 import exec from 'k6/execution';
 import http from 'k6/http';
@@ -200,8 +189,6 @@ export function setup() {
     readOnly: { apiKey: created.api_key, secret: created.secret_key },
   };
 }
-
-
 
 export function browse(data) {
   const account = pick(data.accounts);

@@ -1,7 +1,5 @@
-// Request bodies shared by the scenarios.
-//
-// Prices and quantities are strings on purpose: every service uses fixed-point
-// money and rejects (or silently truncates) binary floating point.
+// Request bodies shared by the scenarios. Prices/quantities are strings on purpose:
+// every service uses fixed-point money and rejects binary floating point.
 
 export function money(value) {
   return Number(value).toFixed(2);
@@ -70,7 +68,6 @@ export function riskApplyBody(accountID, symbol, side, price, quantity, fee, res
   });
 }
 
-// parse engine/order responses without throwing on a rejected order.
 export function safeJson(res) {
   try {
     return res.json();

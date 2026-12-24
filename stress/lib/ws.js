@@ -1,8 +1,3 @@
-// WebSocket session driver shared by the priceboard and fan-out scenarios.
-//
-// One VU owns one connection at a time, reconnects until the scenario
-// deadline, and reports handshake latency, snapshot delivery and messages per
-// type. Borrowed from noise-trader-py/noise_trader/market/websocket.py.
 import ws from 'k6/ws';
 import { check, sleep } from 'k6';
 import {
@@ -57,7 +52,6 @@ export function runWsLoop(url, options) {
           wsMessages.add(1, { type: type });
         });
         socket.on('error', () => {
-          // counted through wsSessionError below
         });
         socket.setTimeout(() => socket.close(), remaining);
       }

@@ -1,8 +1,5 @@
--- =============================================================================
--- Databases for order-service and risk-engine.
--- The settlement database/outbox remains owned by clearing-settlement.
--- This file runs only on a fresh PostgreSQL volume (docker-entrypoint-initdb).
--- =============================================================================
+-- Databases for order-service and risk-engine; the settlement database/outbox stays owned by
+-- clearing-settlement. Runs only on a fresh PostgreSQL volume (docker-entrypoint-initdb).
 
 CREATE DATABASE orders OWNER settlement;
 CREATE DATABASE risk OWNER settlement;
@@ -125,7 +122,6 @@ CREATE TABLE IF NOT EXISTS outbox (
 );
 CREATE INDEX IF NOT EXISTS idx_risk_outbox_pending ON outbox(status, created_at);
 
--- Initial demo balances (same values as the old Redis seed).
 INSERT INTO risk_balances(account_id, asset, total, available, frozen)
 VALUES
     (1, 'CASH',       1000000, 1000000, 0),

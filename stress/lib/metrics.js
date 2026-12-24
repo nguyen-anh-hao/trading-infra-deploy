@@ -1,13 +1,8 @@
-// Central metric registry.
-//
-// k6's built-in http_req_* metrics aggregate every tag, so the report cannot
-// read p99 for a single operation from them. Every operation therefore gets
-// two dedicated metrics: op_<name>_ms (Trend) and cnt_<name>_total (Counter).
-// The names are stable and consumed by scripts/k6_report.py.
+// Central metric registry. k6's http_req_* aggregate every tag, so each operation gets
+// op_<name>_ms (Trend) and cnt_<name>_total (Counter), consumed by scripts/k6_report.py.
 import { Counter, Gauge, Rate, Trend } from 'k6/metrics';
 
 export const OPERATIONS = [
-  // gateway / gateway-backed reads
   'ticker',
   'book',
   'trades_tape',
@@ -19,7 +14,6 @@ export const OPERATIONS = [
   'fee_tiers',
   'leaderboard',
   'ledger',
-  // order lifecycle (gateway or direct)
   'reference_price',
   'place_order',
   'modify_order',
@@ -28,12 +22,10 @@ export const OPERATIONS = [
   'open_orders',
   'order_history',
   'trades',
-  // account/treasury
   'create_account',
   'create_api_key',
   'deposit',
   'withdraw',
-  // direct service operations
   'settle',
   'settlement_ledger',
   'risk_check',
@@ -51,7 +43,6 @@ export const OPERATIONS = [
   'promotion_leaderboard',
   'promotion_redeem',
   'promotion_faucet',
-  // infrastructure
   'health',
   'metrics_scrape',
 ];
@@ -63,7 +54,6 @@ OPERATIONS.forEach((name) => {
   cnt[name] = new Counter('cnt_' + name + '_total');
 });
 
-// Record the server-side latency (time to first byte) for one operation.
 export function recordOp(name, res) {
   if (!res || !op[name]) {
     return;
@@ -79,10 +69,8 @@ export function countOp(name, value) {
   }
 }
 
-// Expected outcomes in correctness scenarios are not application errors.
 export const unexpectedErrors = new Rate('svc_unexpected_errors');
 
-// Correctness / business metrics.
 export const replaySameOrder = new Rate('replay_same_order');
 export const idempotentReplays = new Counter('idempotent_replays_total');
 export const duplicateConflicts = new Counter('duplicate_conflict_total');
@@ -93,11 +81,9 @@ export const ledgerTradesChecked = new Counter('ledger_trades_checked_total');
 export const tradesObserved = new Counter('trades_observed_total');
 export const orderFillRatio = new Rate('order_fill_ratio');
 
-// Risk atomicity.
 export const overdrawSuccess = new Counter('overdraw_success_total');
 export const overdrawConflict = new Counter('overdraw_conflict_total');
 
-// Gateway security boundary.
 export const gatewayFloodAllowed = new Rate('gateway_flood_allowed');
 export const gatewayControlAllowed = new Rate('gateway_control_allowed');
 export const gateway429 = new Counter('gateway_429_total');
@@ -105,7 +91,6 @@ export const gateway401 = new Counter('gateway_401_total');
 export const gateway403 = new Counter('gateway_403_total');
 export const gateway400 = new Counter('gateway_400_total');
 
-// WebSocket.
 export const wsMessages = new Counter('ws_messages_total');
 export const wsHandshake = new Trend('ws_handshake_ms', true);
 export const wsSnapshotOk = new Rate('ws_snapshot_ok');
@@ -114,11 +99,9 @@ export const wsSessions = new Counter('ws_sessions_total');
 export const wsReconnects = new Counter('ws_reconnects_total');
 export const wsConnectionsLive = new Gauge('ws_connections_live');
 
-// Accounting freshness.
 export const accountingLag = new Trend('accounting_lag_ms', true);
 export const accountingTimeouts = new Counter('accounting_freshness_timeout_total');
 
-// Prometheus-poller trends (server-side truth, scraped from /metrics).
 export const promMatchingP99 = new Trend('prom_matching_p99_ms', true);
 export const promMatchingP999 = new Trend('prom_matching_p999_ms', true);
 export const promMatchingTradesRate = new Trend('prom_matching_trades_per_s');
